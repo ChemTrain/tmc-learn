@@ -71,6 +71,10 @@ def add_logo(page):
 HOME = "https://chemtrain.github.io/"
 LOADER = HERE.parent / "loader.svg"  # the moving train
 MARK = "<!--__LOADER__-->"
+# As chemtrain-src/shared/frame.py: the phone's status bar in the page's colour, light or dark (before the loader's
+# <div>, so still in <head>).
+THEME_META = ('<meta name="theme-color" content="#EDF1F4" media="(prefers-color-scheme: light)">\n'
+              '<meta name="theme-color" content="#0D1318" media="(prefers-color-scheme: dark)">\n')
 
 
 def loader_html():
@@ -131,7 +135,8 @@ def net_html():
 def add_loader(page):
     if MARK not in page:
         sys.exit(f"template needs a {MARK} mark (right after its <style>)")
-    return page.replace(MARK, loader_html() + "\n" + net_html(), 1)
+    meta = "" if 'name="theme-color"' in page else THEME_META
+    return page.replace(MARK, meta + loader_html() + "\n" + net_html(), 1)
 
 
 def favicon():
