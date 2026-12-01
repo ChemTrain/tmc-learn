@@ -121,12 +121,24 @@ def loader_html():
     )
 
 
+# Visits and page views, counted by Cloudflare Web Analytics (no cookies, nothing stored on the device; dashboard:
+# Cloudflare > Analytics & Logs > Web Analytics > chemtrain.github.io). Loaded only when the page is served from
+# chemtrain.github.io: local copies are not counted, and claude.ai artifacts may not load scripts from other sites.
+# The token is public (it is in every page) and tied to that hostname. In a function, so no global is added.
+CF_TOKEN = "ab0897155964409eb4d3f370207d3a84"
+STATS_HTML = ("<script>\n(function () {\n  if (location.hostname !== 'chemtrain.github.io') return;\n"
+              "  var s = document.createElement('script'); s.defer = true;\n"
+              "  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';\n"
+              f"  s.setAttribute('data-cf-beacon', '{{\"token\": \"{CF_TOKEN}\"}}');\n"
+              "  document.head.appendChild(s);\n})();\n</script>\n")
+
+
 def net_html():
-    """The account and its progress across devices (net.js), with the merge rules it shares with the server;
-    then learn_pick.js, how Learn picks its next card."""
+    """Cloudflare Web Analytics (STATS_HTML); the account and its progress across devices (net.js), with the merge
+    rules it shares with the server; then learn_pick.js, how Learn picks its next card."""
     rules = (HERE.parent / "sync_rules.js").read_text(encoding="utf-8").replace("export { KIND, mergeDocs };", "")
     # one closure: nothing but window.CT reaches the page's globals (Reactivity Learn has its own KIND)
-    return ("<script>\n(function () {\n" + rules + "\n" + (HERE.parent / "net.js").read_text(encoding="utf-8")
+    return (STATS_HTML + "<script>\n(function () {\n" + rules + "\n" + (HERE.parent / "net.js").read_text(encoding="utf-8")
             + "\n})();\n</script>\n"
             # the Learn tab's next card (window.CTLearn): no rounds, random within a set, spaced out in All
             + "<script>\n" + (HERE.parent / "learn_pick.js").read_text(encoding="utf-8") + "</script>")

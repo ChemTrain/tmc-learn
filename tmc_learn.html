@@ -449,6 +449,15 @@ button.opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px
 </script>
 <script>
 (function () {
+  if (location.hostname !== 'chemtrain.github.io') return;
+  var s = document.createElement('script'); s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', '{"token": "ab0897155964409eb4d3f370207d3a84"}');
+  document.head.appendChild(s);
+})();
+</script>
+<script>
+(function () {
 /* How a ChemTrain account's saved data merges across devices. Shared by the pages (inlined by shared/frame.py,
    which drops the export line) and the server (net/src/worker.js imports it).
 
